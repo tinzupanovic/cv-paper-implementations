@@ -1,0 +1,100 @@
+# Neural networks from scratch
+
+A personal learning repository for implementing neural network architectures in
+PyTorch, without using prebuilt torchvision models. These are architecture
+implementations and small forward-pass examples, rather than training pipelines
+or pretrained models.
+
+## Credit
+
+These implementations are based on **Aladdin Persson’s** educational
+[YouTube tutorials](https://www.youtube.com/@AladdinPersson) and
+[Machine Learning Collection](https://github.com/aladdinpersson/Machine-Learning-Collection),
+with small adaptations, readability refactors, and architecture-specific changes.
+Credit for the tutorial implementations goes to Aladdin Persson; the architectures
+are credited to their original authors below.
+
+The upstream MIT copyright and permission notice is preserved in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Architectures
+
+| Architecture | Python implementation | Notebook | Input shape | Output shape |
+| --- | --- | --- | --- | --- |
+| LeNet-style | [lenet.py](lenet/lenet.py) | [Notebook](lenet/lenet.ipynb) | `(N, 1, 32, 32)` | `(N, 10)` |
+| VGG16 | [vgg.py](vgg/vgg.py) | [Notebook](vgg/vgg.ipynb) | `(N, 3, 224, 224)` | `(N, 1000)` |
+| ResNet-50 v1.5 | [resnet.py](resnet/resnet.py) | [Notebook](resnet/resnet.ipynb) | `(N, 3, 224, 224)` | `(N, 1000)` |
+
+`N` is the batch size. All models return raw class scores (logits).
+
+- **LeNet:** scaled tanh activations and average pooling, with a linear classifier.
+  This is a simplified LeNet-style model, not an exact reproduction of the original
+  trainable subsampling, partially connected C3, and RBF output layer.
+- **VGG16:** 13 convolutional layers and three linear layers, with ReLU, max pooling,
+  and classifier dropout. No batch normalization. The classifier expects a
+  `7 × 7` feature map, as produced by the documented input size.
+- **ResNet-50:** bottleneck blocks in stages of `(3, 4, 6, 3)`, batch normalization,
+  and projected shortcuts when shapes change. Downsampling is in the bottleneck’s
+  `3 × 3` convolution (v1.5), rather than the original first `1 × 1` convolution.
+
+Original papers: [LeNet](https://yann.lecun.com/exdb/publis/pdf/lecun-98.pdf),
+[VGG](https://arxiv.org/abs/1409.1556), and
+[ResNet](https://arxiv.org/abs/1512.03385).
+
+## Environment
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run from
+this repository’s root:
+
+```sh
+uv sync --locked
+code .
+```
+
+Python 3.12 is pinned in `.python-version`. Dependencies are locked in `uv.lock`;
+`uv` creates a shared `.venv` and can download Python when needed.
+
+In VS Code, install the recommended extensions and select `.venv/bin/python` as
+both the Python interpreter and the notebook kernel. Notebook working directories
+are configured to the repository root. For GPU-specific installations, use the
+[PyTorch installation guide](https://pytorch.org/get-started/locally/).
+
+## Use a model
+
+Run Python from the repository root, for example with `uv run python`:
+
+```python
+import torch
+from resnet.resnet import ResNet
+
+model = ResNet().eval()
+with torch.inference_mode():
+    scores = model(torch.randn(1, 3, 224, 224))
+print(scores.shape)  # torch.Size([1, 1000])
+```
+
+Other imports are `from lenet.lenet import LeNet` and
+`from vgg.vgg import VGG_net`. Models start with random weights. Use `model.train()`
+when training, and `model.eval()` for inference, especially for dropout and batch
+normalization. VGG16 has about 138 million parameters and needs substantial memory.
+
+## Development
+
+Experiment in each architecture’s notebook and keep the corresponding `.py`
+implementation in sync. To update dependencies or check formatting:
+
+```sh
+uv add <package>
+uv run ruff check .
+uv run ruff format --check .
+```
+
+Before committing notebooks, clear outputs and execution counts:
+
+```sh
+uv run jupyter nbconvert --clear-output --inplace lenet/lenet.ipynb vgg/vgg.ipynb resnet/resnet.ipynb
+```
+
+The `.gitignore` excludes virtual environments, datasets, checkpoints, logs, and
+common credential files. Keep local secrets outside source files and notebook
+cells; an ignore rule cannot protect a secret written into tracked content.

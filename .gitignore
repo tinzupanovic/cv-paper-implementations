@@ -1,0 +1,46 @@
+# Local environment and Python caches
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ruff_cache/
+.pytest_cache/
+build/
+dist/
+
+# Notebook checkpoints; keep source notebooks tracked
+.ipynb_checkpoints/
+
+# Downloaded datasets, training artifacts, and experiment logs
+data/
+datasets/
+checkpoints/
+runs/
+wandb/
+outputs/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Local secrets and operating system files
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Credentials and machine-local configuration
+.aws/
+.ssh/
+.codex/
+.agents/
+.ipython/
+.jupyter/
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+secrets.*
+*.log
