@@ -23,9 +23,11 @@ The upstream MIT copyright and permission notice is preserved in
 | --- | --- | --- | --- | --- |
 | LeNet-style | [lenet.py](lenet/lenet.py) | [Notebook](lenet/lenet.ipynb) | `(N, 1, 32, 32)` | `(N, 10)` |
 | VGG16 | [vgg.py](vgg/vgg.py) | [Notebook](vgg/vgg.ipynb) | `(N, 3, 224, 224)` | `(N, 1000)` |
+| U-Net | [unet.py](u-net/unet.py) | [Notebook](u-net/unet.ipynb) | `(N, 1, 572, 572)` | `(N, 2, 388, 388)` |
 | ResNet-50 v1.5 | [resnet.py](resnet/resnet.py) | [Notebook](resnet/resnet.ipynb) | `(N, 3, 224, 224)` | `(N, 1000)` |
 
-`N` is the batch size. All models return raw class scores (logits).
+`N` is the batch size. Models return raw class scores (logits); U-Net returns
+per-pixel scores for segmentation.
 
 - **LeNet:** scaled tanh activations and average pooling, with a linear classifier.
   This is a simplified LeNet-style model, not an exact reproduction of the original
@@ -37,9 +39,15 @@ The upstream MIT copyright and permission notice is preserved in
   and projected shortcuts when shapes change. Downsampling is in the bottleneck’s
   `3 × 3` convolution (v1.5), rather than the original first `1 × 1` convolution.
 
+- **U-Net:** unpadded double convolutions, max pooling, transposed convolutions,
+  and center-cropped encoder features concatenated into the decoder. Output covers
+  the central region of the input. This implements the core architecture; the
+  paper’s training recipe, dropout, and overlap-tile inference are not included.
+
 Original papers: [LeNet](https://yann.lecun.com/exdb/publis/pdf/lecun-98.pdf),
 [VGG](https://arxiv.org/abs/1409.1556), and
-[ResNet](https://arxiv.org/abs/1512.03385).
+[ResNet](https://arxiv.org/abs/1512.03385), and
+[U-Net](https://arxiv.org/abs/1505.04597).
 
 ## Environment
 
@@ -92,7 +100,7 @@ uv run ruff format --check .
 Before committing notebooks, clear outputs and execution counts:
 
 ```sh
-uv run jupyter nbconvert --clear-output --inplace lenet/lenet.ipynb vgg/vgg.ipynb resnet/resnet.ipynb
+uv run jupyter nbconvert --clear-output --inplace lenet/lenet.ipynb vgg/vgg.ipynb resnet/resnet.ipynb u-net/unet.ipynb
 ```
 
 The `.gitignore` excludes virtual environments, datasets, checkpoints, logs, and
