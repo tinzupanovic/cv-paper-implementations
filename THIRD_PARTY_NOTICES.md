@@ -1,6 +1,6 @@
 # Third-party attribution
 
-The LeNet, VGG, ResNet, and U-Net implementations in this repository are adapted from
+The LeNet, VGG, ResNet, U-Net, and YOLOv1 implementations are adapted from
 Aladdin Persson’s YouTube tutorials and Machine Learning Collection, with local
 modifications for learning and readability.
 

@@ -23,11 +23,12 @@ The upstream MIT copyright and permission notice is preserved in
 | --- | --- | --- | --- | --- |
 | LeNet-style | [lenet.py](lenet/lenet.py) | [Notebook](lenet/lenet.ipynb) | `(N, 1, 32, 32)` | `(N, 10)` |
 | VGG16 | [vgg.py](vgg/vgg.py) | [Notebook](vgg/vgg.ipynb) | `(N, 3, 224, 224)` | `(N, 1000)` |
-| U-Net | [unet.py](u-net/unet.py) | [Notebook](u-net/unet.ipynb) | `(N, 1, 572, 572)` | `(N, 2, 388, 388)` |
+| U-Net | [unet.py](unet/unet.py) | [Notebook](unet/unet.ipynb) | `(N, 1, 572, 572)` | `(N, 2, 388, 388)` |
 | ResNet-50 v1.5 | [resnet.py](resnet/resnet.py) | [Notebook](resnet/resnet.ipynb) | `(N, 3, 224, 224)` | `(N, 1000)` |
+| YOLOv1 | [yolo.py](yolov1/yolo.py) | [Notebook](yolov1/yolo.ipynb) | `(N, 3, 448, 448)` | `(N, 7, 7, 30)` |
 
-`N` is the batch size. Models return raw class scores (logits); U-Net returns
-per-pixel scores for segmentation.
+`N` is the batch size. Classification models return raw class scores (logits).
+U-Net returns per-pixel scores, and YOLOv1 returns raw predictions per grid cell.
 
 - **LeNet:** scaled tanh activations and average pooling, with a linear classifier.
   This is a simplified LeNet-style model, not an exact reproduction of the original
@@ -44,10 +45,14 @@ per-pixel scores for segmentation.
   the central region of the input. This implements the core architecture; the
   paper’s training recipe, dropout, and overlap-tile inference are not included.
 
+- **YOLOv1:** 24 convolutions and two dense layers. Each grid cell predicts
+  20 class scores and two sets of five box values with the default settings.
+
 Original papers: [LeNet](https://yann.lecun.com/exdb/publis/pdf/lecun-98.pdf),
-[VGG](https://arxiv.org/abs/1409.1556), and
-[ResNet](https://arxiv.org/abs/1512.03385), and
-[U-Net](https://arxiv.org/abs/1505.04597).
+[VGG](https://arxiv.org/abs/1409.1556),
+[ResNet](https://arxiv.org/abs/1512.03385),
+[U-Net](https://arxiv.org/abs/1505.04597), and
+[YOLOv1](https://arxiv.org/abs/1506.02640).
 
 ## Environment
 
@@ -81,8 +86,16 @@ with torch.inference_mode():
 print(scores.shape)  # torch.Size([1, 1000])
 ```
 
-Other imports are `from lenet.lenet import LeNet` and
-`from vgg.vgg import VGG_net`. Models start with random weights. Use `model.train()`
+Other models can be imported from their respective packages:
+
+```python
+from lenet.lenet import LeNet
+from unet.unet import Unet
+from vgg.vgg import VGG_net
+from yolov1.yolo import YoloV1
+```
+
+Models start with random weights. Use `model.train()`
 when training, and `model.eval()` for inference, especially for dropout and batch
 normalization. VGG16 has about 138 million parameters and needs substantial memory.
 
@@ -100,7 +113,8 @@ uv run ruff format --check .
 Before committing notebooks, clear outputs and execution counts:
 
 ```sh
-uv run jupyter nbconvert --clear-output --inplace lenet/lenet.ipynb vgg/vgg.ipynb resnet/resnet.ipynb u-net/unet.ipynb
+uv run jupyter nbconvert --clear-output --inplace \
+  lenet/lenet.ipynb vgg/vgg.ipynb resnet/resnet.ipynb unet/unet.ipynb yolov1/yolo.ipynb
 ```
 
 The `.gitignore` excludes virtual environments, datasets, checkpoints, logs, and
