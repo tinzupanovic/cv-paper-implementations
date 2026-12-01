@@ -32,9 +32,9 @@ class CNNBlock(nn.Module):
         return self.leakyrelu(self.conv(x))
 
 
-class YoloV1(nn.Module):
+class YOLOv1(nn.Module):
     def __init__(self, in_channels=3, *, split_size=7, num_boxes=2, num_classes=20):
-        super(YoloV1, self).__init__()
+        super(YOLOv1, self).__init__()
         self.architecture = ARCHITECTURE_CONFIG
         self.in_channels = in_channels
         self.darknet = self._create_conv_layers(self.architecture)

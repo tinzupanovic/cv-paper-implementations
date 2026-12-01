@@ -92,7 +92,7 @@ Other models can be imported from their respective packages:
 from lenet.lenet import LeNet
 from unet.unet import Unet
 from vgg.vgg import VGG_net
-from yolov1.yolo import YoloV1
+from yolov1.yolo import YOLOv1
 ```
 
 Models start with random weights. Use `model.train()`

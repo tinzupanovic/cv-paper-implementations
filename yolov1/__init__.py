@@ -1,1 +1,1 @@
-"""YoloV1 architecture implementation."""
+"""YOLOv1 architecture implementation."""
