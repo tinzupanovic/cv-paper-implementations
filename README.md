@@ -26,9 +26,10 @@ The upstream MIT copyright and permission notice is preserved in
 | U-Net | [unet.py](unet/unet.py) | [Notebook](unet/unet.ipynb) | `(N, 1, 572, 572)` | `(N, 2, 388, 388)` |
 | ResNet-50 v1.5 | [resnet.py](resnet/resnet.py) | [Notebook](resnet/resnet.ipynb) | `(N, 3, 224, 224)` | `(N, 1000)` |
 | YOLOv1 | [yolo.py](yolov1/yolo.py) | [Notebook](yolov1/yolo.ipynb) | `(N, 3, 448, 448)` | `(N, 7, 7, 30)` |
+| YOLOv3 | [yolo.py](yolov3/yolo.py) | [Notebook](yolov3/yolo.ipynb) | `(N, 3, 416, 416)` | `(N, 3, 13, 13, 25)`, `(N, 3, 26, 26, 25)`, `(N, 3, 52, 52, 25)` |
 
 `N` is the batch size. Classification models return raw class scores (logits).
-U-Net returns per-pixel scores, and YOLOv1 returns raw predictions per grid cell.
+U-Net returns per-pixel scores, and the YOLO models return raw detection predictions.
 
 - **LeNet:** scaled tanh activations and average pooling, with a linear classifier.
   This is a simplified LeNet-style model, not an exact reproduction of the original
@@ -48,11 +49,17 @@ U-Net returns per-pixel scores, and YOLOv1 returns raw predictions per grid cell
 - **YOLOv1:** 24 convolutions and two dense layers. Each grid cell predicts
   20 class scores and two sets of five box values with the default settings.
 
+- **YOLOv3:** Darknet-53 backbone with three prediction scales, returned from
+  coarsest to finest. Each grid cell has three anchors. Each anchor predicts four
+  box values, one objectness logit, and one logit per class. The default 20 classes
+  give 25 values per anchor. Set `num_classes=80` for 85 values per anchor.
+
 Original papers: [LeNet](https://yann.lecun.com/exdb/publis/pdf/lecun-98.pdf),
 [VGG](https://arxiv.org/abs/1409.1556),
 [ResNet](https://arxiv.org/abs/1512.03385),
-[U-Net](https://arxiv.org/abs/1505.04597), and
-[YOLOv1](https://arxiv.org/abs/1506.02640).
+[U-Net](https://arxiv.org/abs/1505.04597),
+[YOLOv1](https://arxiv.org/abs/1506.02640), and
+[YOLOv3](https://arxiv.org/abs/1804.02767).
 
 ## Environment
 
@@ -93,6 +100,7 @@ from lenet.lenet import LeNet
 from unet.unet import Unet
 from vgg.vgg import VGG_net
 from yolov1.yolo import YOLOv1
+from yolov3.yolo import YOLOv3
 ```
 
 Models start with random weights. Use `model.train()`
@@ -114,7 +122,8 @@ Before committing notebooks, clear outputs and execution counts:
 
 ```sh
 uv run jupyter nbconvert --clear-output --inplace \
-  lenet/lenet.ipynb vgg/vgg.ipynb resnet/resnet.ipynb unet/unet.ipynb yolov1/yolo.ipynb
+  lenet/lenet.ipynb vgg/vgg.ipynb resnet/resnet.ipynb unet/unet.ipynb \
+  yolov1/yolo.ipynb yolov3/yolo.ipynb
 ```
 
 The `.gitignore` excludes virtual environments, datasets, checkpoints, logs, and
