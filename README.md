@@ -21,6 +21,7 @@ The upstream MIT copyright and permission notice is preserved in
 
 | Architecture | Python implementation | Notebook | Input shape | Output shape |
 | --- | --- | --- | --- | --- |
+| EfficientNet B0–B7 | [efficientnet.py](efficientnet/efficientnet.py) | [Notebook](efficientnet/efficientnet.ipynb) | `(N, 3, 224, 224)` for B0 | `(N, 1000)` |
 | LeNet-style | [lenet.py](lenet/lenet.py) | [Notebook](lenet/lenet.ipynb) | `(N, 1, 32, 32)` | `(N, 10)` |
 | VGG16 | [vgg.py](vgg/vgg.py) | [Notebook](vgg/vgg.ipynb) | `(N, 3, 224, 224)` | `(N, 1000)` |
 | U-Net | [unet.py](unet/unet.py) | [Notebook](unet/unet.ipynb) | `(N, 1, 572, 572)` | `(N, 2, 388, 388)` |
@@ -31,6 +32,9 @@ The upstream MIT copyright and permission notice is preserved in
 `N` is the batch size. Classification models return raw class scores (logits).
 U-Net returns per-pixel scores, and the YOLO models return raw detection predictions.
 
+- **EfficientNet** scales the channel widths, block counts, and input resolution
+  across B0–B7. Use `model = EfficientNet(version="b2", num_classes=10)` for
+  a ten-class B2 model. Its recommended input side length is `model.resolution` (260 pixels).
 - **LeNet:** scaled tanh activations and average pooling, with a linear classifier.
   This is a simplified LeNet-style model, not an exact reproduction of the original
   trainable subsampling, partially connected C3, and RBF output layer.
@@ -54,7 +58,8 @@ U-Net returns per-pixel scores, and the YOLO models return raw detection predict
   box values, one objectness logit, and one logit per class. The default 20 classes
   give 25 values per anchor. Set `num_classes=80` for 85 values per anchor.
 
-Original papers: [LeNet](https://yann.lecun.com/exdb/publis/pdf/lecun-98.pdf),
+Original papers: [EfficientNet](https://proceedings.mlr.press/v97/tan19a.html),
+[LeNet](https://yann.lecun.com/exdb/publis/pdf/lecun-98.pdf),
 [VGG](https://arxiv.org/abs/1409.1556),
 [ResNet](https://arxiv.org/abs/1512.03385),
 [U-Net](https://arxiv.org/abs/1505.04597),
@@ -96,6 +101,7 @@ print(scores.shape)  # torch.Size([1, 1000])
 Other models can be imported from their respective packages:
 
 ```python
+from efficientnet.efficientnet import EfficientNet
 from lenet.lenet import LeNet
 from unet.unet import Unet
 from vgg.vgg import VGG_net
@@ -123,7 +129,7 @@ Before committing notebooks, clear outputs and execution counts:
 ```sh
 uv run jupyter nbconvert --clear-output --inplace \
   lenet/lenet.ipynb vgg/vgg.ipynb resnet/resnet.ipynb unet/unet.ipynb \
-  yolov1/yolo.ipynb yolov3/yolo.ipynb
+  yolov1/yolo.ipynb yolov3/yolo.ipynb efficientnet/efficientnet.ipynb
 ```
 
 The `.gitignore` excludes virtual environments, datasets, checkpoints, logs, and
