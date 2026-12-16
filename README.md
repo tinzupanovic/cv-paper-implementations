@@ -7,12 +7,12 @@ or pretrained models.
 
 ## Credit
 
-These implementations are based on **Aladdin Persson’s** educational
+I followed [freeCodeCamp.org’s Vision Transformer from Scratch Tutorial](https://www.youtube.com/watch?v=4XgDdxpXHEQ),
+developed by Tunga Bayrak, for the Vision Transformer implementation.
+
+The other implementations are adapted from **Aladdin Persson’s**
 [YouTube tutorials](https://www.youtube.com/@AladdinPersson) and
-[Machine Learning Collection](https://github.com/aladdinpersson/Machine-Learning-Collection),
-with small adaptations, readability refactors, and architecture-specific changes.
-Credit for the tutorial implementations goes to Aladdin Persson; the architectures
-are credited to their original authors below.
+[Machine Learning Collection](https://github.com/aladdinpersson/Machine-Learning-Collection).
 
 The upstream MIT copyright and permission notice is preserved in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
@@ -22,6 +22,7 @@ The upstream MIT copyright and permission notice is preserved in
 | Architecture | Python implementation | Notebook | Input shape | Output shape |
 | --- | --- | --- | --- | --- |
 | Transformer | [transformer.py](transformer/transformer.py) | [Notebook](transformer/transformer.ipynb) | Source `(N, S)`, decoder input `(N, T)` | `(N, T, V)` |
+| Vision Transformer (ViT-B/16) | [vit.py](vit/vit.py) | [Notebook](vit/vit.ipynb) | `(N, 3, 224, 224)` | `(N, 1000)` |
 | EfficientNet B0–B7 | [efficientnet.py](efficientnet/efficientnet.py) | [Notebook](efficientnet/efficientnet.ipynb) | `(N, 3, 224, 224)` for B0 | `(N, 1000)` |
 | LeNet-style | [lenet.py](lenet/lenet.py) | [Notebook](lenet/lenet.ipynb) | `(N, 1, 32, 32)` | `(N, 10)` |
 | VGG16 | [vgg.py](vgg/vgg.py) | [Notebook](vgg/vgg.ipynb) | `(N, 3, 224, 224)` | `(N, 1000)` |
@@ -38,6 +39,9 @@ U-Net returns per-pixel scores, and the YOLO models return raw detection predict
   tokens receives logits over the `V` target vocabulary entries. The source has
   `S` tokens. The notebook feeds `trg[:, :-1]` to predict `trg[:, 1:]`.
   Set `shared_vocab=True` when both sides use the same token IDs, as in the paper.
+- **Vision Transformer** splits each image into 196 patches of 16 × 16 pixels.
+  A learned class token brings the sequence to 197 tokens. After 12 encoder
+  layers, the classifier uses the class token to predict image labels.
 - **EfficientNet** scales the channel widths, block counts, and input resolution
   across B0–B7. Use `model = EfficientNet(version="b2", num_classes=10)` for
   a ten-class B2 model. Its recommended input side length is `model.resolution` (260 pixels).
@@ -65,6 +69,7 @@ U-Net returns per-pixel scores, and the YOLO models return raw detection predict
   give 25 values per anchor. Set `num_classes=80` for 85 values per anchor.
 
 Original papers: [Attention Is All You Need](https://arxiv.org/abs/1706.03762),
+[An Image is Worth 16x16 Words](https://arxiv.org/abs/2010.11929),
 [EfficientNet](https://proceedings.mlr.press/v97/tan19a.html),
 [LeNet](https://yann.lecun.com/exdb/publis/pdf/lecun-98.pdf),
 [VGG](https://arxiv.org/abs/1409.1556),
@@ -113,6 +118,7 @@ from lenet.lenet import LeNet
 from transformer.transformer import Transformer
 from unet.unet import Unet
 from vgg.vgg import VGG_net
+from vit.vit import VisionTransformer
 from yolov1.yolo import YOLOv1
 from yolov3.yolo import YOLOv3
 ```
@@ -137,7 +143,8 @@ Before committing notebooks, clear outputs and execution counts:
 ```sh
 uv run jupyter nbconvert --clear-output --inplace \
   lenet/lenet.ipynb vgg/vgg.ipynb resnet/resnet.ipynb unet/unet.ipynb \
-  yolov1/yolo.ipynb yolov3/yolo.ipynb efficientnet/efficientnet.ipynb transformer/transformer.ipynb
+  yolov1/yolo.ipynb yolov3/yolo.ipynb efficientnet/efficientnet.ipynb \
+  transformer/transformer.ipynb vit/vit.ipynb
 ```
 
 The `.gitignore` excludes virtual environments, datasets, checkpoints, logs, and

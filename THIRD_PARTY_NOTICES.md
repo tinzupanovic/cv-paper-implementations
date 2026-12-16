@@ -1,5 +1,13 @@
 # Third-party attribution
 
+## Vision Transformer
+
+The Vision Transformer implementation follows
+[freeCodeCamp.org’s Vision Transformer from Scratch Tutorial](https://www.youtube.com/watch?v=4XgDdxpXHEQ),
+developed by Tunga Bayrak.
+
+## Aladdin Persson’s Machine Learning Collection
+
 The EfficientNet, LeNet, VGG, ResNet, Transformer, U-Net, YOLOv1, and YOLOv3
 implementations are adapted from
 Aladdin Persson’s YouTube tutorials and Machine Learning Collection, with local
