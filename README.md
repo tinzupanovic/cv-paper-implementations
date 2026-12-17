@@ -126,27 +126,3 @@ from yolov3.yolo import YOLOv3
 Models start with random weights. Use `model.train()`
 when training, and `model.eval()` for inference, especially for dropout and batch
 normalization. VGG16 has about 138 million parameters and needs substantial memory.
-
-## Development
-
-Experiment in each architecture’s notebook and keep the corresponding `.py`
-implementation in sync. To update dependencies or check formatting:
-
-```sh
-uv add <package>
-uv run ruff check .
-uv run ruff format --check .
-```
-
-Before committing notebooks, clear outputs and execution counts:
-
-```sh
-uv run jupyter nbconvert --clear-output --inplace \
-  lenet/lenet.ipynb vgg/vgg.ipynb resnet/resnet.ipynb unet/unet.ipynb \
-  yolov1/yolo.ipynb yolov3/yolo.ipynb efficientnet/efficientnet.ipynb \
-  transformer/transformer.ipynb vit/vit.ipynb
-```
-
-The `.gitignore` excludes virtual environments, datasets, checkpoints, logs, and
-common credential files. Keep local secrets outside source files and notebook
-cells; an ignore rule cannot protect a secret written into tracked content.
