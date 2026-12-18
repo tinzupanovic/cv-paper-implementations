@@ -10,7 +10,8 @@ or pretrained models.
 I followed [freeCodeCamp.org’s Vision Transformer from Scratch Tutorial](https://www.youtube.com/watch?v=4XgDdxpXHEQ),
 developed by Tunga Bayrak, for the Vision Transformer implementation.
 
-The other implementations are adapted from **Aladdin Persson’s**
+The LeNet, VGG16, ResNet, U-Net, YOLOv1, YOLOv3, EfficientNet, and Transformer
+implementations are adapted from **Aladdin Persson’s**
 [YouTube tutorials](https://www.youtube.com/@AladdinPersson) and
 [Machine Learning Collection](https://github.com/aladdinpersson/Machine-Learning-Collection).
 
@@ -23,6 +24,7 @@ The upstream MIT copyright and permission notice is preserved in
 | --- | --- | --- | --- | --- |
 | Transformer | [transformer.py](transformer/transformer.py) | [Notebook](transformer/transformer.ipynb) | Source `(N, S)`, decoder input `(N, T)` | `(N, T, V)` |
 | Vision Transformer (ViT-B/16) | [vit.py](vit/vit.py) | [Notebook](vit/vit.ipynb) | `(N, 3, 224, 224)` | `(N, 1000)` |
+| DETR | [detr.py](detr/detr.py) | [Notebook](detr/detr.ipynb) | `(N, 3, H, W)` | Logits `(N, 100, 92)`, boxes `(N, 100, 4)` |
 | EfficientNet B0–B7 | [efficientnet.py](efficientnet/efficientnet.py) | [Notebook](efficientnet/efficientnet.ipynb) | `(N, 3, 224, 224)` for B0 | `(N, 1000)` |
 | LeNet-style | [lenet.py](lenet/lenet.py) | [Notebook](lenet/lenet.ipynb) | `(N, 1, 32, 32)` | `(N, 10)` |
 | VGG16 | [vgg.py](vgg/vgg.py) | [Notebook](vgg/vgg.ipynb) | `(N, 3, 224, 224)` | `(N, 1000)` |
@@ -42,6 +44,10 @@ U-Net returns per-pixel scores, and the YOLO models return raw detection predict
 - **Vision Transformer** splits each image into 196 patches of 16 × 16 pixels.
   A learned class token brings the sequence to 197 tokens. After 12 encoder
   layers, the classifier uses the class token to predict image labels.
+- **DETR** uses the repository’s ResNet-50 backbone and 100 learned object queries.
+  Each query predicts a normalized box `(center_x, center_y, width, height)` and
+  one score per class plus a “no object” score. The notebook sets `num_classes=20`,
+  giving 21 scores per query. Images in a batch must have the same size.
 - **EfficientNet** scales the channel widths, block counts, and input resolution
   across B0–B7. Use `model = EfficientNet(version="b2", num_classes=10)` for
   a ten-class B2 model. Its recommended input side length is `model.resolution` (260 pixels).
@@ -70,6 +76,7 @@ U-Net returns per-pixel scores, and the YOLO models return raw detection predict
 
 Original papers: [Attention Is All You Need](https://arxiv.org/abs/1706.03762),
 [An Image is Worth 16x16 Words](https://arxiv.org/abs/2010.11929),
+[End-to-End Object Detection with Transformers](https://arxiv.org/abs/2005.12872),
 [EfficientNet](https://proceedings.mlr.press/v97/tan19a.html),
 [LeNet](https://yann.lecun.com/exdb/publis/pdf/lecun-98.pdf),
 [VGG](https://arxiv.org/abs/1409.1556),
@@ -113,6 +120,7 @@ print(scores.shape)  # torch.Size([1, 1000])
 Other models can be imported from their respective packages:
 
 ```python
+from detr.detr import DETR
 from efficientnet.efficientnet import EfficientNet
 from lenet.lenet import LeNet
 from transformer.transformer import Transformer
